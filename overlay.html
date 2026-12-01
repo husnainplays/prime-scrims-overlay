@@ -1194,13 +1194,14 @@ g.PFILink=PFILink;
   '#fsb-mi .mi-b{background:#07080b;color:#fff;font-size:26px;font-weight:800;letter-spacing:.08em;padding:9px 20px}',
   '#fsb-mi .mi-b b{color:#ff5a3c;font-size:30px}',
   /* v5: match timer pill (top-right, above the right panel; normal + last4 only) */
-  '#fsb-timer{position:absolute;z-index:15;display:none;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 18px;background:rgba(7,8,11,.94);border:1px solid rgba(255,255,255,.16);border-bottom:3px solid var(--gd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.65);font-weight:800;white-space:nowrap;overflow:hidden}',
+  '#fsb-timer{position:absolute;z-index:15;display:none;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 12px;background:rgba(7,8,11,.94);border:1px solid rgba(255,255,255,.16);border-bottom:3px solid var(--gd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.65);font-weight:800;white-space:nowrap;overflow:hidden}',
   '#fsb-stage.s-normal #fsb-timer.on,#fsb-stage.s-l4 #fsb-timer.on{display:flex}',
-  '#fsb-timer .tl{font-size:17px;letter-spacing:.24em;color:#cfcfd6;flex:none}',
+  '#fsb-timer .tl{font-size:17px;letter-spacing:.2em;color:#cfcfd6;flex:none}',
   '#fsb-timer .tv{font-size:28px;letter-spacing:.06em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.8);flex:none}',
   '#fsb-timer.long .tv{font-size:22px}',
   /* v5-creative: timer pill breathes with a soft gold glow while the match runs */
   '#fsb-timer.on{animation:fsbTimerGlow 2.6s ease-in-out infinite}',
+  '#fsb-timer.box{border-radius:8px 0 0 8px}',
   '@keyframes fsbTimerGlow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 22px rgba(var(--gdr),.25)}50%{box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 36px rgba(var(--gdr),.45)}}',
   /* v5-creative: scene-change gold wipe (opaque scenes only — never over live gameplay) */
   '#fsb-wipe{position:absolute;left:0;top:0;bottom:0;width:120px;z-index:25;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,200,61,.45),rgba(255,200,61,.85),rgba(255,200,61,.45),transparent);transform:translateX(-160px);opacity:0}',
@@ -1300,7 +1301,7 @@ g.PFILink=PFILink;
    rows.forEach(function(r){if(parseFloat(r.style.opacity||'1')<0.5)return;var m=/translateY\((-?[\d.]+)px\)/.exec(r.style.transform||'');var y=m?+m[1]:0;var rh=parseFloat(r.style.height)||0;if(y+rh>maxB)maxB=y+rh;});
    if(maxB<=0)return;
    var target=Math.min(panelFullH,48+panelTop1H+maxB),curH=parseFloat(panelEl.style.height)||panelFullH;
-   if(Math.abs(target-curH)>2){panelEl.style.height=target+'px';panelEl.style.top=((1080-target)/2)+'px';}
+   if(Math.abs(target-curH)>2){panelEl.style.height=target+'px';}
   }catch(e){}
  }
  function panelEnter(){
@@ -1320,6 +1321,10 @@ g.PFILink=PFILink;
   var w=+c.sideFillW;if(!isFinite(w))w=240;w=Math.max(50,Math.min(960,w));
   return {on:on,w:on?w:0};
  }
+ /* Top strip: TF/L4 rows are centred in the FULL content zone [fillW,1920-fillW]
+    (fill OFF -> [0,1920]). Panel top sits just below the row (row bottom + 16). */
+ function rowScale(pl){var z=zoneOf(pl);var zw=z.on?(1920-2*z.w):1920;return Math.max(0.25,Math.min(0.76,zw/1764));}
+ function panelTopFor(pl){return Math.round(18+44+210*rowScale(pl)+16);}
  function kfPlace(pl){
   if(!kfEl)return;
   var z=zoneOf(pl);
@@ -1360,13 +1365,13 @@ g.PFILink=PFILink;
   if(!panelApi)return;
   var o=pl.opts||{},g=panelGeom(o),t1H=renderTop1(pl);panelTop1H=t1H;var sig=g.w+'|'+g.h+'|'+g.fs+'|'+g.rs+'|'+g.dz+'|'+g.ac+'|t'+t1H;
   if(sig!==panelSig){panelSig=sig;panelFullH=g.h;
-   panelEl.style.left=(1920-g.w)+'px';panelEl.style.top=((1080-g.h)/2)+'px';panelEl.style.width=g.w+'px';panelEl.style.height=g.h+'px';
+   panelEl.style.left=(1920-g.w)+'px';panelEl.style.top=panelTopFor(pl)+'px';panelEl.style.width=g.w+'px';panelEl.style.height=g.h+'px';
    panelBoard.style.height=(g.h-48-t1H)+'px';
    try{panelApi.setOpts({w:g.w,h:g.h-48-t1H,fs:g.fs,rs:g.rs,dz:g.dz,ac:g.ac});}catch(e){}}
   panelMatch.textContent='MATCH '+(curMatch(pl)+1);
   try{panelApi.update(pl.data||{},'o');}catch(e){}
   try{panelBoard.querySelectorAll('.r:not(.h)').forEach(function(r){var rk=r.querySelector('.c.rank');if(rk)r.classList.toggle('t3',rk.textContent==='3');});}catch(e){}
-  fitPanelHeight();
+  fitPanelHeight();panelEl.style.top=panelTopFor(pl)+'px';
   var ph=(pl.bcast||{}).active?(pl.bcast.phase||'normal'):'normal',vis=(ph==='normal'); /* panel hides at Last 4 (was normal||last4) */
   if(vis&&!panelWasVisible)panelEnter();
   panelWasVisible=vis;
@@ -1419,7 +1424,10 @@ g.PFILink=PFILink;
  /* ---------- v5: match timer (map select starts it; matchStopAt freezes it; WWCD phase freezes it) ---------- */
  var timerStartAt=null,timerFrozenMs=null,timerMatch=-1;
  function fmtElapsed(ms){ms=Math.max(0,Math.floor(ms/1000));var h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;function p(n){return (n<10?'0':'')+n;}return h>0?p(h)+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
- function positionTimer(){if(!timerEl)return;var g=panelGeom((lastPl&&lastPl.opts)||{});var top=parseFloat(panelEl.style.top);if(!isFinite(top))top=(1080-g.h)/2;var left=parseFloat(panelEl.style.left);if(!isFinite(left))left=1920-g.w;timerEl.style.left=left+'px';timerEl.style.top=Math.max(8,top-56)+'px';timerEl.style.width=g.w+'px';}
+ function positionTimer(){if(!timerEl)return;var ph=(lastPl&&lastPl.bcast&&lastPl.bcast.active)?(lastPl.bcast.phase||'normal'):'normal',g=panelGeom((lastPl&&lastPl.opts)||{});
+  timerEl.classList.toggle('box',ph==='last4');
+  if(ph==='last4'){timerEl.style.left='auto';timerEl.style.right='0px';timerEl.style.top='auto';timerEl.style.bottom='40px';timerEl.style.width=g.w+'px';}
+  else{timerEl.style.left='auto';timerEl.style.right='0px';timerEl.style.top='8px';timerEl.style.bottom='auto';timerEl.style.width='auto';}}
  function renderTimer(pl){if(!timerEl)return;var ph=(pl.bcast||{}).active?(pl.bcast.phase||'normal'):'normal',mi=curMatch(pl),sa=pl.matchStartAt?Number(pl.matchStartAt):NaN,so=pl.matchStopAt?Number(pl.matchStopAt):NaN;
   if(!isFinite(sa)||sa<=0){timerStartAt=null;timerFrozenMs=null;timerEl.classList.remove('on');return;}
   if(mi!==timerMatch){timerMatch=mi;timerFrozenMs=null;}
@@ -1556,21 +1564,16 @@ g.PFILink=PFILink;
   pg(0);}
  function zoneLayout(pl){
   var z=zoneOf(pl),pel=document.querySelector('#fsb-elim .pel-bx');
-  if(!z.on){
-   tfEl.style.left='';tfEl.style.width='';tfRow.style.transform='';
-   l4.style.left='';l4.style.width='';l4r.style.transform='';
-   showEl.style.maxWidth='';
-   if(pel){pel.style.left='';pel.style.maxWidth='';}
-   return;
-  }
-  var pL=1920-panelGeom(pl.opts||{}).w,W=pL-z.w,s=Math.min(0.76,W/1764),tx=(W*(1-s)/2).toFixed(1);
-  tfEl.style.left=z.w+'px';tfEl.style.width=W+'px';
+  var ph=(pl.bcast||{}).active?(pl.bcast.phase||'normal'):'normal';
+  var zw=z.on?(1920-2*z.w):1920,s=rowScale(pl),tx=(zw*(1-s)/2).toFixed(1);
+  tfEl.style.left=(z.on?z.w:0)+'px';tfEl.style.width=zw+'px';
   tfRow.style.transform='translateX('+tx+'px) scale('+s.toFixed(3)+')';
-  l4.style.left=z.w+'px';l4.style.width=W+'px';
+  l4.style.left=(z.on?z.w:0)+'px';l4.style.width=zw+'px';
   l4r.style.transform='translateX('+tx+'px) scale('+s.toFixed(3)+')';
-  var cap=Math.max(200,1920-2*z.w-32);
-  showEl.style.maxWidth=Math.min(1300,cap)+'px';
-  if(pel){pel.style.left=((z.w+1920-z.w)/2)+'px';pel.style.maxWidth=Math.min(640,cap)+'px';}
+  var cap=Math.max(200,1920-2*z.w-32),showCap=Math.min(1300,cap);
+  if(ph==='last4'){showCap=Math.min(showCap,2*((1920-panelGeom(pl.opts||{}).w-16)-960));}
+  showEl.style.maxWidth=showCap+'px';
+  if(pel){if(!z.on){pel.style.left='';pel.style.maxWidth='';}else{pel.style.left='960px';pel.style.maxWidth=Math.min(640,cap)+'px';}}
  }
  function renderSideFill(pl){var c=(pl.opts&&pl.opts.showcase)||{};var el=document.getElementById('fsb-sidefill');if(!el)return;var w=+c.sideFillW;if(!isFinite(w))w=240;w=Math.max(50,Math.min(960,w));var ps=el.querySelectorAll('.fsb-sf');for(var i=0;i<ps.length;i++)ps[i].style.width=w+'px';el.style.setProperty('--sfw',w+'px');el.classList.toggle('on',c.sideFill===1||c.sideFill===true);}
  function receive(pl){
