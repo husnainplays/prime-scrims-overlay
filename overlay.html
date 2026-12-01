@@ -667,14 +667,15 @@ g.PFILink=PFILink;
  +'@keyframes pelFl{0%,100%{opacity:1}15%,45%{opacity:.2}30%,60%{opacity:1}}';
  var SKULL='<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 6a22 22 0 0 0-22 22c0 7 3 12 8 16v10h28V44c5-4 8-9 8-16A22 22 0 0 0 32 6z"/><circle cx="23" cy="28" r="6" fill="#7a0710"/><circle cx="41" cy="28" r="6" fill="#7a0710"/><path d="M32 35l-4 8h8z" fill="#7a0710"/><path d="M26 47v7M32 47v7M38 47v7" stroke="#7a0710" stroke-width="2.4"/></svg>';
  var TROPHY='<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M18 8h28v14c0 9-6 15-14 16-8-1-14-7-14-16V8z"/><path d="M18 12H8v6c0 6 4 10 10 11M46 12h10v6c0 6-4 10-10 11" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 38h8v8h-8z"/><path d="M20 50h24v6H20z"/></svg>';
- function mount(root){
+ function mount(root,opts){
+  var NOIDLE=!!(opts&&opts.noIdle);
   if(!document.getElementById('pel-css')){var st=document.createElement('style');st.id='pel-css';st.textContent=CSS;document.head.appendChild(st);}
   root.classList.add('pel');
   root.innerHTML='<div class="pel-id"><span class="bt"></span><span class="bm"></span></div><div class="pel-bx"><div class="pel-ln"></div><div class="pel-pn"><div class="pel-sk">'+SKULL+'</div><div class="pel-tx"><div class="pel-tg">ELIMINATED</div><div class="pel-nm"></div><div class="pel-mt"></div></div></div><div class="pel-ln"></div></div>';
   var bx=root.querySelector('.pel-bx'),nm=root.querySelector('.pel-nm'),mt=root.querySelector('.pel-mt'),tg=root.querySelector('.pel-tg'),sk=root.querySelector('.pel-sk'),q=[],busy=false,idEl=root.querySelector('.pel-id'),bt=idEl.querySelector('.bt'),bm=idEl.querySelector('.bm'),idleT=null,ictx={on:false,cm:null,map:'',title:''};
   function idleHide(){clearTimeout(idleT);idEl.className='pel-id';}
   /* Keep only the live tournament title between event alerts. No rotating brand or ticker animation. */
-  function idleWake(){if(!ictx.on||busy)return;clearTimeout(idleT);fit();bt.textContent='TOURNAMENT';bm.textContent=ictx.title||'TOURNAMENT';idEl.className='pel-id pel-title-static';}
+  function idleWake(){if(NOIDLE||!ictx.on||busy)return;clearTimeout(idleT);fit();bt.textContent='TOURNAMENT';bm.textContent=ictx.title||'TOURNAMENT';idEl.className='pel-id pel-title-static';}
   function fit(){root.style.fontSize=Math.min(root.clientWidth/100,root.clientHeight/36)+'px';}
   function next(){
    if(busy||!q.length)return;busy=true;idleHide();var it=q.shift(),ww=it.kind==='wwcd',w=ww?' pel-w':'',hold=ww?15000:(q.length?2600:3900);
@@ -1018,6 +1019,29 @@ g.PFILink=PFILink;
   '#fsb-root.th-crimson .fsb-mt i{background:#ff2b2b;box-shadow:0 0 14px #ff2b2b}',
   '#fsb-root.th-crimson .fsb-lbp{color:#ff9a7a}',
   '#fsb-root.th-crimson .fsb-mvp .ms span{border-color:rgba(255,90,60,.45)}',
+  /* UNIFIED: right-side live standings panel (PMGC broadcast style, inside the 1920x1080 stage) */
+  '#fsb-panel{position:absolute;left:1420px;top:112px;width:460px;z-index:15;display:none}',
+  '#fsb-stage.s-normal #fsb-panel,#fsb-stage.s-l4 #fsb-panel{display:block}',
+  '#fsb-stage.s-normal .fsb-grid,#fsb-stage.s-normal .fsb-scan,#fsb-stage.s-normal .fsb-vig,#fsb-stage.s-normal .fsb-hd,#fsb-stage.s-normal .fsb-ft,#fsb-stage.s-normal .fsb-ttl,#fsb-stage.s-normal .fsb-tb,#fsb-stage.s-normal .fsb-wait,#fsb-stage.s-normal .fsb-l4,#fsb-stage.s-normal .fsb-prog{display:none}',
+  /* Last 4 boxes shrink proportionally to the space left of the panel */
+  '#fsb-stage.s-l4 .fsb-l4r{transform:scale(.76);transform-origin:0 0}',
+  /* unified elim banner: bottom-centre of the free area left of the panel; no idle bar, no WWCD variant */
+  '#fsb-elim .pel-bx{left:710px;width:1382px;margin-left:-691px}',
+  '#fsb-elim .pel-mt{letter-spacing:.14em}',
+  '#fsb-elim .pel-id{display:none!important}',
+  '.fsb-pn-h{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;background:#07080b;border-top:4px solid #e5484d;border-bottom:3px solid var(--gd);font-size:20px;font-weight:800;letter-spacing:.12em;color:#fff;white-space:nowrap;overflow:hidden}.fsb-pn-h span{flex:none}',
+  '.fsb-pn-h .fsb-pn-live{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:.14em;color:#ff6b61}.fsb-pn-h .fsb-pn-live i{width:12px;height:12px;border-radius:50%;background:#e5484d;box-shadow:0 0 10px #e5484d;animation:fsbBlink 1.2s infinite}',
+  '.fsb-pn-h .fsb-pn-ti{color:var(--gd)}',
+  '.fsb-pn-h .fsb-pn-m{margin-left:auto;font-size:17px;letter-spacing:.14em;color:#ffe9a8}',
+  '#fsb-pn-board{height:640px}',
+  /* mid-match sponsor / brand showcase banner (slim, bottom-centre) */
+  '#fsb-show{position:absolute;left:50%;bottom:36px;transform:translateX(-50%) translateY(24px);z-index:14;display:none;align-items:center;gap:18px;max-width:1300px;height:64px;padding:0 30px;background:linear-gradient(90deg,rgba(10,12,16,.96),rgba(5,6,9,.96));border:1px solid rgba(212,175,55,.55);border-bottom:3px solid var(--gd);border-radius:99px;box-shadow:0 8px 30px rgba(0,0,0,.65);font-weight:800;white-space:nowrap;opacity:0;transition:opacity .5s ease,transform .5s ease}',
+  '#fsb-show.on{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}',
+  '#fsb-show .fsb-sh-lbl{font-size:20px;font-weight:700;letter-spacing:.3em;color:#cfd6e4}',
+  '#fsb-show img{height:44px;width:auto;max-width:260px;object-fit:contain}',
+  '#fsb-show .fsb-sh-nm{font-size:34px;font-weight:800;letter-spacing:.08em;color:#fff}',
+  '#fsb-show .fsb-sh-br{font-size:34px;font-weight:800;letter-spacing:.06em;color:#fff}#fsb-show .fsb-sh-br b{color:var(--gd)}',
+  '#fsb-show .fsb-sh-tag{font-size:20px;font-weight:700;letter-spacing:.24em;color:#ffe9a8}',
   '@media(prefers-reduced-motion:reduce){.fsb-rays,.fsb-glow,.fsb-scan{animation:none}}'
  ].join('\n');
  var st=document.createElement('style');st.id='fsb-css';st.textContent=CSS;document.head.appendChild(st);
@@ -1042,8 +1066,10 @@ g.PFILink=PFILink;
   +'<div class="fsb-l4" id="fsb-l4"><div class="fsb-l4t">LAST <b id="fsb-l4n">4</b> TEAMS ALIVE &bull; KILL-BASED WWCD ESTIMATE</div><div class="fsb-l4r" id="fsb-l4r"></div></div>'
   +'<div class="fsb-vig"></div>'
   +'<div class="fsb-hd"><div class="fsb-br" id="fsb-br">PRIME <b>SCRIMS</b></div><div class="fsb-tn" id="fsb-tn"></div><div class="fsb-hdr"><div class="fsb-spon" id="fsb-spon" style="display:none"></div><div class="fsb-mt"><i></i><span id="fsb-mt">MATCH 1</span></div></div></div>'
-  +'<div class="fsb-ft"></div><div class="fsb-prog" id="fsb-prog"><div class="fsb-prog-lab"><span id="fsb-proglab">OVERALL STANDINGS</span><span class="dots" id="fsb-progdots"></span></div><div class="fsb-prog-track"><i id="fsb-progbar"></i></div></div></div><div id="fsb-elim"></div></div><div class="fsb-dbg" id="fsb-dbg"></div>';
+  +'<div class="fsb-ft"></div><div class="fsb-prog" id="fsb-prog"><div class="fsb-prog-lab"><span id="fsb-proglab">OVERALL STANDINGS</span><span class="dots" id="fsb-progdots"></span></div><div class="fsb-prog-track"><i id="fsb-progbar"></i></div></div><div id="fsb-panel"><div class="fsb-pn-h"><span class="fsb-pn-live"><i></i>LIVE</span><span class="fsb-pn-ti">LIVE STANDINGS</span><span class="fsb-pn-m" id="fsb-pn-m">MATCH 1</span></div><div id="fsb-pn-board"></div></div><div id="fsb-show"></div><div id="fsb-elim"></div></div></div><div class="fsb-dbg" id="fsb-dbg"></div>';
  var root=document.getElementById('fsb-root'),stage=document.getElementById('fsb-stage'),tb=document.getElementById('fsb-tb'),l4=document.getElementById('fsb-l4'),l4r=document.getElementById('fsb-l4r'),dbg=document.getElementById('fsb-dbg');
+ var panelBoard=document.getElementById('fsb-pn-board'),panelMatch=document.getElementById('fsb-pn-m'),showEl=document.getElementById('fsb-show'),panelApi=null,panelSig='';
+ try{panelApi=window.PSOverlay.mount(panelBoard,{w:460,h:640,fs:16,rs:6,ac:'#e10600',cols:['rank','flag','logo','team','wwcd','el','tp'],n:10,dz:15});}catch(e){panelApi=null;}
  var progEl=document.getElementById('fsb-prog'),progLab=document.getElementById('fsb-proglab'),progDots=document.getElementById('fsb-progdots'),progBar=document.getElementById('fsb-progbar');
  if(p.get('debug')){dbg.style.display='block';}
  /* confetti for the looping waiting animation */
@@ -1090,6 +1116,37 @@ g.PFILink=PFILink;
    if(pv.textContent!==pt){pv.textContent=pt;var w=pv.parentNode;w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
    b.querySelector('.fsb-lbb i').style.width=t.pc+'%';b.classList.toggle('lead',t.pc===mx&&mx>0);});
   l4.classList.add('on');}
+ /* ---------- unified right-side live standings panel (app-selected .pso design) ---------- */
+ var PANEL_COLS=['rank','flag','logo','team','wwcd','el','tp'];
+ function renderPanel(pl){
+  if(!panelApi)return;
+  var o=pl.opts||{},sig=(o.dz||15)+'|'+(o.ac||'');
+  if(sig!==panelSig){panelSig=sig;try{panelApi.setOpts({dz:o.dz||15,ac:o.ac||'#e10600'});}catch(e){}}
+  panelMatch.textContent='MATCH '+(curMatch(pl)+1);
+  try{panelApi.update(pl.data||{},'o');}catch(e){}
+ }
+ /* ---------- mid-match sponsor / brand showcase banner (normal + last4 only, periodic) ---------- */
+ var showRunning=false,showIdx=0;
+ var SHOW_FIRST=demo?1000:20000,SHOW_EVERY=demo?15000:60000,SHOW_HOLD=6000;
+ function showBanner(kind,c){
+  if(!showEl)return;
+  if(kind==='sponsor'){var si=(c.sponsorImg||'').trim(),sn=(c.sponsorName||'').trim();
+   showEl.innerHTML='<span class="fsb-sh-lbl">SPONSORED BY</span>'+(si?'<img alt="" src="'+esc(si)+'">':'')+(sn?'<span class="fsb-sh-nm">'+esc(sn)+'</span>':'');}
+  else{var lg=(c.logoImg||'').trim(),bs=(c.brandSub||'').trim();
+   showEl.innerHTML=(lg?'<img alt="" src="'+esc(lg)+'">':'')+'<span class="fsb-sh-br">'+esc(c.b1||'PRIME')+' <b>'+esc(c.b2||'SCRIMS')+'</b></span>'+(bs?'<span class="fsb-sh-tag">'+esc(bs)+'</span>':'');}
+  showEl.classList.add('on');
+ }
+ function hideShow(){if(showEl)showEl.classList.remove('on');}
+ function showBannerCycle(pl){
+  if(scene!=='normal'&&scene!=='l4')return;
+  var c=(pl&&pl.opts&&pl.opts.showcase)||{},items=[];
+  if(c.showSponsor!==0&&c.showSponsor!==false&&((c.sponsorImg||'').trim()||(c.sponsorName||'').trim()))items.push('sponsor');
+  if(c.showBrand!==0&&c.showBrand!==false)items.push('brand');
+  if(!items.length){later(function(){if((scene==='normal'||scene==='l4')&&showRunning)showBannerCycle(lastPl);},SHOW_EVERY);return;}
+  var it=items[showIdx++%items.length];showBanner(it,c);
+  later(function(){hideShow();later(function(){if((scene==='normal'||scene==='l4')&&showRunning)showBannerCycle(lastPl);},SHOW_EVERY);},SHOW_HOLD);
+ }
+ function showStart(){if(showRunning)return;showRunning=true;showIdx=0;later(function(){showBannerCycle(lastPl);},SHOW_FIRST);}
  /* ---------- tables ---------- */
  function pgSlice(full,pi){var N=full.length,two=N>13,h=Math.ceil(N/2);if(!two)return {list:full,base:0,pages:1};return (pi||0)===0?{list:full.slice(h),base:h,pages:2}:{list:full.slice(0,h),base:0,pages:2};}
  function pgStag(per){return Math.max(60,Math.min(130,Math.floor(1500/Math.max(1,per))));}
@@ -1132,7 +1189,7 @@ g.PFILink=PFILink;
  function winHtml(pl,anim){var mi=mFull(pl),w=winnerTeam(pl,mi);if(!w)return '';var d=pl.data||{};
   return '<div class="fsb-win'+(anim?'':' fsb-still')+'"><div class="wl">'+imgs(media(d,w.id))+'</div><div class="wk">WINNER WINNER CHICKEN DINNER</div><div class="wn">'+esc(w.n)+'</div>'+flagChip(flagMeta(d,w.id))+'<div class="ws"><span><b>'+w.kills+'</b>KILLS</span><span><b>'+w.pp+'</b>PLACE PTS</span><span><b>'+w.tp+'</b>MATCH PTS</span></div>'+sponsorStrip(pl)+'</div>';}
  /* ---------- Elimination alerts: disabled here (use the separate ?mode=elim URL) ---------- */
- var elimEl=document.getElementById('fsb-elim'),elim=null;/* elimination alerts live in the separate ?mode=elim Browser Source; not shown here */
+ var elimEl=document.getElementById('fsb-elim'),elim=null;try{elim=window.PSElim.mount(elimEl,{noIdle:true});}catch(e){elim=null;}/* unified: elimination alerts live inside the fullscreen stage (no idle bar, no WWCD variant) */
  var ePrev=null,eCur=null;
  function elimFeed(pl,opaque){if(!elim)return;var list=Array.isArray(pl.eliminations)?pl.eliminations:[],cm=Number(pl.currentMatch);if(!isFinite(cm))cm=0;
   var now={};list.forEach(function(e){now[e.id]=1;});
@@ -1150,12 +1207,12 @@ g.PFILink=PFILink;
  function renderWaitWinner(pl){var w=document.getElementById('fsb-wwin');if(!w)return;var mi=curMatch(pl),tm=winnerTeam(pl,mi);if(!tm){w.style.display='none';w.innerHTML='';return;}var d=pl.data||{},fm=flagMeta(d,tm.id);w.innerHTML='<div class="wl">'+(fm.logo?'<img alt="" src="'+esc(fm.logo)+'">':'')+'</div><div class="wn">'+esc(tm.n)+'</div>'+flagChip(fm)+'<div class="ws"><b>'+tm.kills+'</b> KILLS</div>';w.style.display='flex';}
  function later(fn,ms){tm.push(setTimeout(fn,ms));}
  function clr(){tm.forEach(clearTimeout);tm=[];}
- function setScene(s){scene=s;var c=s==='wait'?'s-wait':s==='l4'?'s-l4':(s===''||s==='normal')?'':'s-tbl';
-  stage.className=c?c+' on':'';root.classList.toggle('op',c==='s-wait'||c==='s-tbl');elimEl.style.display=(c==='s-wait'||c==='s-tbl')?'none':'';}
+ function setScene(s){scene=s;var c=s==='wait'?'s-wait':s==='l4'?'s-l4':(s===''||s==='normal')?'s-normal':'s-tbl';
+  stage.className=c+' on';root.classList.toggle('op',c==='s-wait'||c==='s-tbl');elimEl.style.display=(c==='s-wait'||c==='s-tbl')?'none':'';if(c!=='s-normal'&&c!=='s-l4'){showRunning=false;hideShow();}}
  function title(k,h){var a=document.getElementById('fsb-ttk'),b=document.getElementById('fsb-tth'),t=document.getElementById('fsb-ttl');a.textContent=k;b.textContent=h;t.style.animation='none';void t.offsetWidth;t.style.animation='';}
  function setMatchLbl(n){document.getElementById('fsb-mt').textContent='MATCH '+(n+1);}
- function goNormal(){if(scene==='normal'||scene==='')return;clr();setScene('normal');setTimeout(function(){if(scene==='normal'){tb.innerHTML='';l4.classList.remove('on');l4r.innerHTML='';l4Key='';sigOver='';}},500);}
- function goL4(pl){if(scene!=='l4'){clr();tb.innerHTML='';sigOver='';l4Key='';l4r.innerHTML='';setScene('l4');}renderLast4(pl);}
+ function goNormal(){if(scene==='normal')return;clr();showRunning=false;hideShow();setScene('normal');showStart();setTimeout(function(){if(scene==='normal'){tb.innerHTML='';l4.classList.remove('on');l4r.innerHTML='';l4Key='';sigOver='';}},500);}
+ function goL4(pl){if(scene!=='l4'){clr();showRunning=false;hideShow();tb.innerHTML='';sigOver='';l4Key='';l4r.innerHTML='';setScene('l4');showStart();}renderLast4(pl);}
  function showWait(pl){clr();setScene('wait');tb.innerHTML='';sigOver='';l4.classList.remove('on');l4Key='';l4r.innerHTML='';setMatchLbl(curMatch(pl));renderWaitWinner(pl);}
  function overSig(pl){try{return JSON.stringify(overList(pl).map(function(t){return [t.id,t.mp,t.wwcd,t.pp,t.kills,t.tp];}));}catch(e){return '';}}
  function sceneHtml(name,pl,anim,pi){var mi=mFull(pl);
@@ -1180,7 +1237,7 @@ g.PFILink=PFILink;
  function receive(pl){
   if(!pl||!pl.data)return;lastPl=pl;
   var b=pl.bcast||{},seq=Number(b.resSeq)||0,ph=b.active?(b.phase||'normal'):'normal';
-  elimFeed(pl,ph==='wait'||ph==='results');theme(pl);
+  elimFeed(pl,ph==='wait'||ph==='results');theme(pl);renderPanel(pl);
   if(ph!=='results')handled=seq;
   if(ph==='normal'){goNormal();return;}
   if(ph==='last4'){goL4(pl);return;}
@@ -1190,7 +1247,7 @@ g.PFILink=PFILink;
   else if(seq!==handled){handled=seq;playSeq(pl);}                 /* a NEW successful OCR apply: play exactly once */
   else if(scene==='over'){var s=overSig(pl);if(s!==sigOver){sigOver=s;tb.innerHTML=sceneHtml('over',pl,false,curPg);}}
   else if(scene==='wait'||scene==='l4'||scene==='normal'||scene===''){rotate(0,false);}}
- window.__fsb={receive:receive,state:function(){return {scene:scene,handled:handled};}};
+ window.__fsb={receive:receive,state:function(){return {scene:scene,handled:handled};},showBanner:function(kind){var c=(lastPl&&lastPl.opts&&lastPl.opts.showcase)||{};showBanner(kind||'sponsor',c);},showCycle:function(){showBannerCycle(lastPl);},hideBanner:hideShow};
  /* ---------- demo / test (?demo=1) ---------- */
  function demoPl(step){
   var T=['Alpha Esports','Bravo Squad','Charlie Kings','Delta Force','Echo Wolves','Falcon','Ghost Unit','Hydra','Ion Gaming','Jaguar','Kraken','Lynx'],M0={};
@@ -1200,10 +1257,10 @@ g.PFILink=PFILink;
   if(aliveN>4)alive=[0,1,2,3,4,5,6,7];
   T.forEach(function(n,i){if(alive.indexOf(i)<0)M0[i].eliminated=true;});
   var ph=step==='res'?'results':step==='wait'?'wait':(step==='normal'?'normal':'last4');
-  return {tournament:'PRIME SCRIMS DEMO',maps:['ERANGEL'],currentMatch:0,view:'o',opts:{showcase:{}},data:{teams:T,pts:[10,6,5,4,3,2,1,1],kp:1,matches:[M0],flags:[],logos:[]},wwcds:[],eliminations:[],
+  return {tournament:'PRIME SCRIMS DEMO',maps:['ERANGEL'],currentMatch:0,view:'o',opts:{dz:15,ac:'#39e0ff',showcase:{b1:'PRIME',b2:'SCRIMS',brandSub:'DAILY SCRIMS · CUSTOM ROOM BATTLES',sponsorName:'RED BULL',showSponsor:1,showBrand:1}},data:{teams:T,pts:[10,6,5,4,3,2,1,1],kp:1,matches:[M0],flags:[],logos:[]},wwcds:[],eliminations:[],
    bcast:{active:ph!=='normal',phase:ph,resSeq:step==='res'?1:0,resMatch:0,matchIndex:0,teamIdx:T.map(function(_,i){return i;})}};}
  if(demo){var sc=p.get('scene')||'all';
-  if(sc==='all'){var steps=['normal','l4','l3','l2','wait','res'],t=[0,2500,5500,8500,11500,15500];steps.forEach(function(s,i){setTimeout(function(){receive(demoPl(s));},t[i]);});}
+  if(sc==='all'){var steps=['normal','l4','l3','l2','wait','res'],t=[0,2500,5500,8500,11500,15500];steps.forEach(function(s,i){setTimeout(function(){receive(demoPl(s));},t[i]);});setTimeout(function(){var pl=demoPl('normal');pl.eliminations=[{id:'d1',matchIndex:0,team:'Falcon'}];receive(pl);},1200);}
   else if(sc==='results'){receive(demoPl('wait'));setTimeout(function(){receive(demoPl('res'));},1500);}
   else receive(demoPl(sc));
   return;}
