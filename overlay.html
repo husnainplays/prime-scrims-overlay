@@ -1106,7 +1106,7 @@ g.PFILink=PFILink;
   '#fsb-root.th-crimson .fsb-mvp .ms span{border-color:rgba(255,90,60,.45)}',
   /* UNIFIED: right-side live standings panel (PMGC broadcast style, inside the 1920x1080 stage) */
   '#fsb-panel{position:absolute;left:1550px;top:140px;width:370px;z-index:15;display:none;overflow:hidden}',
-  '#fsb-stage.s-normal #fsb-panel,#fsb-stage.s-l4 #fsb-panel{display:block}',
+  '#fsb-stage.s-normal #fsb-panel{display:block}',  /* panel: normal phase ONLY — hidden from Last 4 onward */
   '#fsb-stage.s-normal .fsb-grid,#fsb-stage.s-normal .fsb-scan,#fsb-stage.s-normal .fsb-vig,#fsb-stage.s-normal .fsb-hd,#fsb-stage.s-normal .fsb-ft,#fsb-stage.s-normal .fsb-ttl,#fsb-stage.s-normal .fsb-tb,#fsb-stage.s-normal .fsb-wait,#fsb-stage.s-normal .fsb-l4,#fsb-stage.s-normal .fsb-prog{display:none}',
   /* Last 4 boxes shrink proportionally to the space left of the panel */
   '#fsb-stage.s-l4 .fsb-l4r{transform:scale(.76);transform-origin:0 0}',
@@ -1367,7 +1367,7 @@ g.PFILink=PFILink;
   try{panelApi.update(pl.data||{},'o');}catch(e){}
   try{panelBoard.querySelectorAll('.r:not(.h)').forEach(function(r){var rk=r.querySelector('.c.rank');if(rk)r.classList.toggle('t3',rk.textContent==='3');});}catch(e){}
   fitPanelHeight();
-  var ph=(pl.bcast||{}).active?(pl.bcast.phase||'normal'):'normal',vis=(ph==='normal'||ph==='last4');
+  var ph=(pl.bcast||{}).active?(pl.bcast.phase||'normal'):'normal',vis=(ph==='normal'); /* panel hides at Last 4 (was normal||last4) */
   if(vis&&!panelWasVisible)panelEnter();
   panelWasVisible=vis;
  }
