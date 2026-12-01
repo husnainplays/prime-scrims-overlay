@@ -1375,7 +1375,7 @@ g.PFILink=PFILink;
  function tfHideNow(){tfHide();}
  function tfTick(){var pl=lastPl;if(!pl||scene!=='normal')return;if(tfNext==null||Date.now()<tfNext)return;tfShow(pl);}
  setInterval(tfTick,1000);
- function renderMatchInfo(pl){if(!miEl)return;var mi=curMatch(pl),map=String(((pl.maps||[])[mi])||'').toUpperCase(),sc=(pl.opts&&pl.opts.showcase)||{},tn=(pl.tournament||'')||((sc.b1||'PRIME')+' '+(sc.b2||'SCRIMS')),N=Math.max(1,(pl.data.matches||[]).length);miEl.innerHTML='<span class="mi-r">'+esc(tn)+'</span><span class="mi-b">MATCH <b>'+(mi+1)+'</b>/'+N+(map?' \u2022 '+esc(map):'')+'</span>';}
+ function renderMatchInfo(pl){if(!miEl)return;var mi=curMatch(pl),map=String(((pl.maps||[])[mi])||'').toUpperCase(),sc=(pl.opts&&pl.opts.showcase)||{},tn=(pl.tournament||'')||((sc.b1||'PRIME')+' '+(sc.b2||'SCRIMS')),N=Math.max(1,pl.totalMatches||0,(pl.data.matches||[]).length);miEl.innerHTML='<span class="mi-r">'+esc(tn)+'</span><span class="mi-b">MATCH <b>'+(mi+1)+'</b>/'+N+(map?' \u2022 '+esc(map):'')+'</span>';}
  /* ---------- v5: match timer (Add Match starts it; WWCD freezes it) ---------- */
  var timerStartAt=null,timerFrozenMs=null,timerMatch=-1;
  function fmtElapsed(ms){ms=Math.max(0,Math.floor(ms/1000));var h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;function p(n){return (n<10?'0':'')+n;}return h>0?p(h)+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
